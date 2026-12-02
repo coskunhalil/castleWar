@@ -63,111 +63,156 @@
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
+        .romantic-card {
+            background: linear-gradient(165deg, rgba(43, 21, 38, 0.94) 0%, rgba(27, 13, 25, 0.97) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(244, 114, 182, 0.25);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(244, 63, 94, 0.12);
+        }
+        .avatar-btn {
+            background: rgba(20, 10, 19, 0.75);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .avatar-btn:hover {
+            border-color: rgba(251, 113, 133, 0.45);
+            transform: translateY(-2px);
+        }
+        .avatar-btn.selected {
+            background: rgba(159, 18, 57, 0.35);
+            border-color: #fb7185;
+            box-shadow: 0 0 18px rgba(251, 113, 133, 0.35);
+            transform: scale(1.05);
+        }
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
         }
         .animate-float {
-            animation: floatSlow 3s ease-in-out infinite;
+            animation: floatSlow 2.5s ease-in-out infinite;
         }
     </style>
 </head>
-<body class="w-screen h-screen relative">
-
+<body>
     <!-- Oyun Tuvali -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Bildirim Mesaj Kutusu (Toast) -->
-    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
-        <div id="toast-text" class="glass-panel text-white px-4 py-2 rounded-2xl text-xs sm:text-sm font-display font-semibold shadow-xl border border-sky-400/40">
-            Bilgi
+    <!-- Bildirim Mesaj Kutusu (alert yerine) -->
+    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+        <div id="toast-text" class="glass-panel text-white text-xs sm:text-sm font-display font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-pink-400/30">
+            Bildirim
         </div>
     </div>
 
-    <!-- LOBİ VE PEERJS BAĞLANTI EKRANI -->
-    <div id="lobby-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-40 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-white relative my-auto">
+    <!-- LOBİ VE PEERJS BAĞLANTI EKRANI (UNO İLE AYNI ROMANTİK TEMA) -->
+    <div id="lobby-modal" class="fixed inset-0 bg-[#140912]/85 backdrop-blur-md z-40 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="romantic-card rounded-[2rem] p-6 sm:p-8 max-w-md w-full text-white relative my-auto">
             
-            <!-- Başlık -->
+            <!-- Üst Rozet ve Başlık -->
             <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 text-3xl shadow-lg mb-3 animate-float">
-                    ❄️
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#3b1931] border border-pink-400/30 text-pink-200 text-xs font-bold tracking-wide mb-4 shadow-sm">
+                    <span>💖</span>
+                    <span>İki Kişilik Romantik Düello</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
-                    Kar Topu Kalesi
+                <h1 class="text-3xl sm:text-[2.2rem] font-display font-extrabold tracking-tight leading-tight">
+                    <span class="text-[#f9a8d4]">Sevgilimle</span>
+                    <span class="text-[#fde68a]">KAR TOPU</span>
                 </h1>
-                <p class="text-slate-300 text-xs sm:text-sm mt-1">
-                    İki kişilik çevrimiçi kış düellosu
+                <p class="text-pink-100/75 text-xs sm:text-sm mt-1.5 font-medium">
+                    Kazanmak şart değil, kaleyi vur yeter!
                 </p>
             </div>
 
             <!-- Ana Seçim Ekranı -->
-            <div id="lobby-choice-view" class="space-y-4">
-                <button onclick="startHostFlow()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-display font-bold text-base sm:text-lg shadow-lg shadow-sky-500/25 transition active:scale-98 flex items-center justify-between cursor-pointer">
-                    <span class="flex items-center gap-3">
-                        <span class="text-2xl">🏰</span>
-                        <span>Oda Kur (Sol Kale)</span>
-                    </span>
-                    <span class="text-sm bg-slate-950/15 px-2.5 py-1 rounded-xl">Ev Sahibi</span>
-                </button>
-
-                <div class="relative flex py-1 items-center">
-                    <div class="flex-grow border-t border-white/15"></div>
-                    <span class="flex-shrink mx-3 text-xs text-slate-400 uppercase font-bold">veya</span>
-                    <div class="flex-grow border-t border-white/15"></div>
+            <div id="lobby-choice-view" class="space-y-5">
+                
+                <!-- İsim / Lakap Alanı -->
+                <div class="space-y-2">
+                    <label for="player-name-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-pink-200/80 pl-1">
+                        SENİN ADIN / LAKABIN
+                    </label>
+                    <input id="player-name-input" type="text" maxlength="16" placeholder="Örn: Aşkım, Prenses, Canım..." class="w-full bg-[#1a0b17] border border-pink-300/20 focus:border-[#fb7185] rounded-2xl px-4 py-3.5 text-white placeholder-pink-200/30 font-semibold outline-none text-sm sm:text-base transition shadow-inner">
                 </div>
 
-                <div class="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-3">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-rose-300">
-                        Odaya Katıl (Sağ Kale)
+                <!-- Avatar Seçici -->
+                <div class="space-y-2">
+                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-pink-200/80 pl-1">
+                        AVATARINI SEÇ
                     </label>
-                    <div class="flex gap-2">
-                        <input id="join-code-input" type="text" maxlength="12" placeholder="Oda Kodu (Örn: KAR42)" class="flex-1 bg-slate-900/90 border border-white/20 focus:border-rose-400 rounded-xl px-3.5 py-2.5 text-white font-display font-bold tracking-wider uppercase outline-none text-sm sm:text-base">
-                        <button onclick="startJoinFlow()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-rose-500/25 transition active:scale-95 cursor-pointer shrink-0">
-                            Katıl
-                        </button>
+                    <div id="avatar-grid" class="grid grid-cols-6 gap-2 sm:gap-2.5">
+                        <button type="button" data-avatar="💖" class="avatar-btn selected aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">💖</button>
+                        <button type="button" data-avatar="🐱" class="avatar-btn aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">🐱</button>
+                        <button type="button" data-avatar="🧸" class="avatar-btn aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">🧸</button>
+                        <button type="button" data-avatar="👑" class="avatar-btn aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">👑</button>
+                        <button type="button" data-avatar="🦊" class="avatar-btn aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">🦊</button>
+                        <button type="button" data-avatar="🐰" class="avatar-btn aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-[26px] cursor-pointer">🐰</button>
                     </div>
+                </div>
+
+                <!-- Yeni Oda Kur Butonu -->
+                <button onclick="startHostFlow()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#f43f6e] to-[#ec4879] hover:from-[#fb527e] hover:to-[#f45c8a] text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-[#f43f6e]/35 transition active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span class="text-xl">✨</span>
+                    <span>Yeni Oda Kur</span>
+                </button>
+
+                <!-- Ayırıcı -->
+                <div class="relative flex py-0.5 items-center">
+                    <div class="flex-grow border-t border-pink-200/15"></div>
+                    <span class="flex-shrink mx-3 text-[11px] text-pink-200/60 uppercase font-extrabold tracking-wider">
+                        VEYA SEVGİLİNİN ODASINA GİR
+                    </span>
+                    <div class="flex-grow border-t border-pink-200/15"></div>
+                </div>
+
+                <!-- Oda Kodu + Odaya Katıl -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input id="join-code-input" type="text" maxlength="12" placeholder="ODA KODU" class="w-full bg-[#1a0b17] border border-pink-300/20 focus:border-[#fb7185] rounded-2xl px-3.5 py-3.5 text-center text-white placeholder-pink-200/35 font-display font-bold tracking-widest uppercase outline-none text-sm sm:text-base transition">
+                    <button onclick="startJoinFlow()" class="w-full py-3.5 px-4 rounded-2xl bg-[#3d2538] hover:bg-[#4d2f47] border border-pink-300/20 text-white font-display font-bold text-sm sm:text-base transition active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Odaya Katıl</span>
+                        <span>💌</span>
+                    </button>
                 </div>
             </div>
 
             <!-- Oda Kuruldu / Bekleme Ekranı -->
             <div id="lobby-host-view" class="hidden space-y-4 text-center">
-                <div class="bg-slate-900/80 border border-sky-400/30 rounded-2xl p-4">
-                    <div class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Oda Kodun</div>
-                    <div id="host-room-code" class="text-2xl sm:text-3xl font-display font-bold text-sky-300 tracking-widest select-all">
+                <div class="bg-[#1a0b17] border border-pink-400/30 rounded-2xl p-4">
+                    <div class="text-[11px] text-pink-200/70 uppercase font-extrabold tracking-wider mb-1">Oda Kodun</div>
+                    <div id="host-room-code" class="text-2xl sm:text-3xl font-display font-bold text-[#fde68a] tracking-widest select-all">
                         ...
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="copyRoomCode()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-display font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="copyRoomCode()" class="py-3 px-3 rounded-2xl bg-[#3d2538] hover:bg-[#4d2f47] border border-pink-300/15 text-white font-display font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
                         <span>📋</span>
                         <span>Kodu Kopyala</span>
                     </button>
-                    <button onclick="copyInviteLink()" class="py-2.5 px-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-display font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <button onclick="copyInviteLink()" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-[#f43f6e]/30 to-[#ec4879]/30 hover:from-[#f43f6e]/45 hover:to-[#ec4879]/45 border border-pink-400/40 text-pink-100 font-display font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
                         <span>🔗</span>
                         <span>Linki Kopyala</span>
                     </button>
                 </div>
 
-                <div id="host-status-box" class="py-3 px-4 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm flex items-center justify-center gap-2">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                <div id="host-status-box" class="py-3 px-4 rounded-2xl bg-pink-500/15 border border-pink-400/30 text-pink-200 text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#f43f6e] animate-ping"></span>
                     <span id="host-status-text">Sunucuya bağlanıyor...</span>
                 </div>
 
-                <button onclick="cancelLobbyFlow()" class="text-xs text-slate-400 hover:text-white transition cursor-pointer">
+                <button onclick="cancelLobbyFlow()" class="text-xs text-pink-200/60 hover:text-white transition cursor-pointer">
                     ← Geri Dön
                 </button>
             </div>
 
             <!-- Misafir Bağlanıyor Ekranı -->
             <div id="lobby-guest-view" class="hidden space-y-4 text-center">
-                <div class="py-6 px-4 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-sm flex flex-col items-center gap-3">
-                    <div class="w-8 h-8 border-4 border-rose-400 border-t-transparent rounded-full animate-spin"></div>
+                <div class="py-6 px-4 rounded-2xl bg-pink-500/15 border border-pink-400/30 text-pink-100 text-sm flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-4 border-[#f43f6e] border-t-transparent rounded-full animate-spin"></div>
                     <div id="guest-status-text" class="font-display font-semibold">Odaya bağlanılıyor...</div>
                 </div>
 
-                <button onclick="cancelLobbyFlow()" class="text-xs text-slate-400 hover:text-white transition cursor-pointer">
+                <button onclick="cancelLobbyFlow()" class="text-xs text-pink-200/60 hover:text-white transition cursor-pointer">
                     ← İptal Et
                 </button>
             </div>
@@ -180,8 +225,8 @@
         
         <!-- Sol Kale (Mavi/Turkuaz - Oyuncu 1 / Host) -->
         <div id="p1-hud" class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-3 w-full sm:w-64 transition-all duration-300 pointer-events-auto shadow-lg">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 flex items-center justify-center text-white font-display font-bold text-lg shadow-inner shrink-0">
-                🏰
+            <div id="p1-avatar" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 flex items-center justify-center text-white font-display font-bold text-xl shadow-inner shrink-0">
+                💖
             </div>
             <div class="flex-1 min-w-0">
                 <div class="flex justify-between items-center mb-1">
@@ -244,8 +289,8 @@
                     <div id="p2-hp-bar" class="h-full bg-gradient-to-l from-rose-500 to-pink-400 rounded-full transition-all duration-300 ml-auto" style="width: 100%;"></div>
                 </div>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-400 to-pink-600 flex items-center justify-center text-white font-display font-bold text-lg shadow-inner shrink-0">
-                🏯
+            <div id="p2-avatar" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-400 to-pink-600 flex items-center justify-center text-white font-display font-bold text-xl shadow-inner shrink-0">
+                🐱
             </div>
         </div>
     </div>
@@ -480,6 +525,10 @@
         const GameState = {
             mode: 'LOBBY',          // 'LOBBY' | 'ONLINE'
             myPlayerIndex: 0,       // 0: Sol Kale (Host), 1: Sağ Kale (Guest)
+            myProfile: {
+                name: '',
+                avatar: '💖'
+            },
             phase: 'AIMING',        // 'AIMING' | 'PROJECTILE_FLIGHT' | 'IMPACT_HOLD' | 'GAMEOVER'
             currentTurn: 0,
             wind: 0,
@@ -487,6 +536,7 @@
                 {
                     id: 0,
                     name: 'Mavi Kale',
+                    avatar: '💖',
                     x: WORLD.leftCastleX,
                     y: WORLD.groundY,
                     hp: 100,
@@ -498,6 +548,7 @@
                 {
                     id: 1,
                     name: 'Mercan Kale',
+                    avatar: '🐱',
                     x: WORLD.rightCastleX,
                     y: WORLD.groundY,
                     hp: 100,
@@ -547,6 +598,20 @@
             isConnecting: false
         };
 
+        function readLocalProfile(defaultName) {
+            const rawName = document.getElementById('player-name-input').value.trim();
+            const finalName = rawName || defaultName;
+            GameState.myProfile.name = finalName;
+            try {
+                localStorage.setItem('kartopu_profile_name', rawName);
+                localStorage.setItem('kartopu_profile_avatar', GameState.myProfile.avatar);
+            } catch (e) {}
+            return {
+                name: finalName,
+                avatar: GameState.myProfile.avatar
+            };
+        }
+
         function generateShortRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = 'KAR';
@@ -578,6 +643,7 @@
             if (Net.isConnecting) return;
             sfx.init();
             cleanupNetwork();
+            readLocalProfile('Ev Sahibi');
             Net.isConnecting = true;
             Net.isHost = true;
             Net.roomCode = generateShortRoomCode();
@@ -593,7 +659,7 @@
 
             Net.peer.on('open', () => {
                 Net.isConnecting = false;
-                document.getElementById('host-status-text').textContent = 'Rakip bekleniyor... Kodu veya linki paylaş!';
+                document.getElementById('host-status-text').textContent = 'Sevgilin bekleniyor... Kodu veya linki paylaş!';
             });
 
             Net.peer.on('connection', (conn) => {
@@ -632,6 +698,7 @@
             }
 
             cleanupNetwork();
+            readLocalProfile('Misafir');
             Net.isConnecting = true;
             Net.isHost = false;
             Net.roomCode = rawInput.startsWith('KAR') ? rawInput : `KAR${rawInput}`;
@@ -670,17 +737,25 @@
             conn.on('open', () => {
                 Net.isConnecting = false;
                 clearTimeout(window._joinTimeout);
-                showToast('Bağlandı! Düello başlıyor ❄️');
+                showToast('Bağlandı! Düello başlıyor 💖');
                 sfx.playChime(false);
 
                 if (Net.isHost) {
                     const initialWind = Math.floor(Math.random() * 29) - 14;
+                    const hostProf = { name: GameState.myProfile.name, avatar: GameState.myProfile.avatar };
                     sendNetMessage({
                         type: 'INIT_MATCH',
                         wind: initialWind,
-                        startingTurn: 0
+                        startingTurn: 0,
+                        hostProfile: hostProf
                     });
-                    beginOnlineMatch(0, initialWind, 0);
+                    beginOnlineMatch(0, initialWind, 0, hostProf, null);
+                } else {
+                    // Misafir kendi adını ve avatarını Host'a gönderir
+                    sendNetMessage({
+                        type: 'GUEST_PROFILE',
+                        guestProfile: { name: GameState.myProfile.name, avatar: GameState.myProfile.avatar }
+                    });
                 }
             });
 
@@ -709,12 +784,35 @@
             }
         }
 
+        function applyPlayerProfilesUI() {
+            const p1 = GameState.players[0];
+            const p2 = GameState.players[1];
+            document.getElementById('p1-label').textContent = p1.name;
+            document.getElementById('p1-avatar').textContent = p1.avatar;
+            document.getElementById('p2-label').textContent = p2.name;
+            document.getElementById('p2-avatar').textContent = p2.avatar;
+        }
+
         function handleNetMessage(msg) {
             if (!msg || !msg.type) return;
 
             switch (msg.type) {
-                case 'INIT_MATCH':
-                    beginOnlineMatch(1, msg.wind, msg.startingTurn);
+                case 'INIT_MATCH': {
+                    const guestProf = { name: GameState.myProfile.name, avatar: GameState.myProfile.avatar };
+                    sendNetMessage({
+                        type: 'GUEST_PROFILE',
+                        guestProfile: guestProf
+                    });
+                    beginOnlineMatch(1, msg.wind, msg.startingTurn, msg.hostProfile, guestProf);
+                    break;
+                }
+
+                case 'GUEST_PROFILE':
+                    if (msg.guestProfile) {
+                        GameState.players[1].name = msg.guestProfile.name || 'Misafir';
+                        GameState.players[1].avatar = msg.guestProfile.avatar || '🐱';
+                        applyPlayerProfilesUI();
+                    }
                     break;
 
                 case 'AIM_PREVIEW':
@@ -745,18 +843,25 @@
                     break;
 
                 case 'REMATCH':
-                    startNewRound(msg.wind, msg.startingTurn || 0);
-                    showToast('Rövanş maçı başladı!');
+                    startNewRound(msg.wind, msg.startingTurn);
+                    showToast('Rövanş başladı! 💖');
                     break;
             }
         }
 
-        function beginOnlineMatch(myIdx, initialWind, startingTurn) {
+        function beginOnlineMatch(myIdx, initialWind, startingTurn, hostProfile, guestProfile) {
             GameState.mode = 'ONLINE';
             GameState.myPlayerIndex = myIdx;
 
-            document.getElementById('p1-label').textContent = myIdx === 0 ? 'Sen (Mavi Kale)' : 'Rakip (Mavi Kale)';
-            document.getElementById('p2-label').textContent = myIdx === 1 ? 'Sen (Mercan Kale)' : 'Rakip (Mercan Kale)';
+            if (hostProfile) {
+                GameState.players[0].name = hostProfile.name || 'Mavi Kale';
+                GameState.players[0].avatar = hostProfile.avatar || '💖';
+            }
+            if (guestProfile) {
+                GameState.players[1].name = guestProfile.name || 'Mercan Kale';
+                GameState.players[1].avatar = guestProfile.avatar || '🐱';
+            }
+            applyPlayerProfilesUI();
 
             document.getElementById('lobby-modal').classList.add('hidden');
             document.getElementById('hud-top').classList.remove('hidden');
@@ -1072,8 +1177,10 @@
                 const winner = GameState.players[0].hp > 0 ? GameState.players[0] : GameState.players[1];
 
                 const iWon = winner.id === GameState.myPlayerIndex;
-                document.getElementById('winner-emoji').textContent = iWon ? '🏆' : '❄️';
-                document.getElementById('winner-title').textContent = iWon ? 'Tebrikler, Kazandın!' : 'Rakip Kazandı!';
+                document.getElementById('winner-emoji').textContent = winner.avatar || (iWon ? '🏆' : '❄️');
+                document.getElementById('winner-title').textContent = iWon
+                    ? `Tebrikler ${winner.name}, Kazandın!`
+                    : `${winner.name} Kazandı!`;
                 document.getElementById('winner-subtitle').textContent =
                     `${winner.name} isabetli kar toplarıyla düelloyu tamamladı!`;
 
@@ -1866,6 +1973,15 @@
             }
         });
 
+        // Avatar seçim butonları
+        document.querySelectorAll('#avatar-grid .avatar-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#avatar-grid .avatar-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                GameState.myProfile.avatar = btn.getAttribute('data-avatar') || '💖';
+            });
+        });
+
         // ==========================================
         // 10. ANA DÖNGÜ VE URL PARAMETRE KONTROLÜ
         // ==========================================
@@ -1882,6 +1998,23 @@
 
         window.onload = function () {
             initEnvironment();
+
+            // Kayıtlı isim ve avatarı geri yükle
+            try {
+                const savedName = localStorage.getItem('kartopu_profile_name');
+                const savedAvatar = localStorage.getItem('kartopu_profile_avatar');
+                if (savedName) {
+                    document.getElementById('player-name-input').value = savedName;
+                }
+                if (savedAvatar) {
+                    const targetBtn = document.querySelector(`#avatar-grid .avatar-btn[data-avatar="${savedAvatar}"]`);
+                    if (targetBtn) {
+                        document.querySelectorAll('#avatar-grid .avatar-btn').forEach(b => b.classList.remove('selected'));
+                        targetBtn.classList.add('selected');
+                        GameState.myProfile.avatar = savedAvatar;
+                    }
+                }
+            } catch (e) {}
 
             // URL'de ?room=KOD varsa otomatik doldur
             const params = new URLSearchParams(window.location.search);
