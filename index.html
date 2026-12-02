@@ -92,6 +92,32 @@
         .animate-float {
             animation: floatSlow 2.5s ease-in-out infinite;
         }
+        @keyframes floatEmoji {
+            0% {
+                transform: translate(-50%, 0) scale(0.5) rotate(-10deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+                transform: translate(-50%, -25px) scale(1.25) rotate(8deg);
+            }
+            60% {
+                opacity: 1;
+                transform: translate(-50%, -130px) scale(1.1) rotate(-6deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -230px) scale(0.9) rotate(10deg);
+            }
+        }
+        .floating-reaction {
+            position: fixed;
+            font-size: 2.8rem;
+            z-index: 10000;
+            pointer-events: none;
+            animation: floatEmoji 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+        }
     </style>
 </head>
 <body>
@@ -296,11 +322,19 @@
     </div>
 
     <!-- RAKİP KALEYE GÖZ AT BUTONU -->
-    <div id="peek-container" class="hidden fixed right-4 top-1/2 -translate-y-1/2 z-10 pointer-events-auto">
+    <div id="peek-container" class="hidden fixed right-4 top-24 sm:top-24 z-10 pointer-events-auto">
         <button id="peek-btn" class="glass-panel hover:bg-slate-800/90 text-white px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs sm:text-sm font-display font-semibold transition active:scale-95 cursor-pointer border border-white/20">
             <span>🔭</span>
             <span id="peek-label">Rakip Kaleye Göz At</span>
         </button>
+    </div>
+
+    <!-- SAĞ ALT KÖŞE: MİNİ EMOJİ TEPKİ BUTONLARI -->
+    <div id="reaction-bar" class="hidden fixed right-3 bottom-[148px] sm:bottom-[120px] z-20 flex flex-col gap-1.5 bg-[#1a0b17]/75 backdrop-blur-md p-1.5 rounded-2xl border border-pink-400/25 shadow-xl">
+        <button type="button" data-emoji="❤️" class="reaction-btn text-xl sm:text-2xl p-1.5 hover:scale-125 active:scale-90 transition cursor-pointer">❤️</button>
+        <button type="button" data-emoji="😂" class="reaction-btn text-xl sm:text-2xl p-1.5 hover:scale-125 active:scale-90 transition cursor-pointer">😂</button>
+        <button type="button" data-emoji="😱" class="reaction-btn text-xl sm:text-2xl p-1.5 hover:scale-125 active:scale-90 transition cursor-pointer">😱</button>
+        <button type="button" data-emoji="😘" class="reaction-btn text-xl sm:text-2xl p-1.5 hover:scale-125 active:scale-90 transition cursor-pointer">😘</button>
     </div>
 
     <!-- ALT KONTROL PANELİ (Sadece Kar Topu Kontrolleri) -->
@@ -475,6 +509,25 @@
                     gain.connect(this.ctx.destination);
                     osc.start(now);
                     osc.stop(now + 0.36);
+                });
+            }
+
+            playEmojiPop() {
+                if (this.muted) return;
+                this.init();
+                const notes = [600, 880];
+                notes.forEach((freq, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.07;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
                 });
             }
         }
@@ -846,7 +899,25 @@
                     startNewRound(msg.wind, msg.startingTurn);
                     showToast('Rövanş başladı! 💖');
                     break;
+
+                case 'REACTION':
+                    if (msg.emoji) {
+                        sfx.playEmojiPop();
+                        spawnFloatingEmoji(msg.emoji, true);
+                    }
+                    break;
             }
+        }
+
+        function spawnFloatingEmoji(emoji, fromOpponent) {
+            const el = document.createElement('div');
+            el.className = 'floating-reaction';
+            el.textContent = emoji;
+            const randomX = 32 + Math.random() * 36;
+            el.style.left = `${randomX}%`;
+            el.style.top = fromOpponent ? '26%' : '68%';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2150);
         }
 
         function beginOnlineMatch(myIdx, initialWind, startingTurn, hostProfile, guestProfile) {
@@ -866,6 +937,7 @@
             document.getElementById('lobby-modal').classList.add('hidden');
             document.getElementById('hud-top').classList.remove('hidden');
             document.getElementById('controls-panel').classList.remove('hidden');
+            document.getElementById('reaction-bar').classList.remove('hidden');
 
             startNewRound(initialWind, startingTurn);
         }
@@ -886,6 +958,7 @@
             DragAim.active = false;
             document.getElementById('hud-top').classList.add('hidden');
             document.getElementById('controls-panel').classList.add('hidden');
+            document.getElementById('reaction-bar').classList.add('hidden');
             document.getElementById('peek-container').classList.add('hidden');
             document.getElementById('gameover-modal').classList.add('hidden');
             document.getElementById('lobby-modal').classList.remove('hidden');
@@ -1979,6 +2052,17 @@
                 document.querySelectorAll('#avatar-grid .avatar-btn').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
                 GameState.myProfile.avatar = btn.getAttribute('data-avatar') || '💖';
+            });
+        });
+
+        // Oyun içi emoji tepki butonları
+        document.querySelectorAll('.reaction-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const emoji = btn.getAttribute('data-emoji');
+                if (!emoji) return;
+                sfx.playEmojiPop();
+                spawnFloatingEmoji(emoji, false);
+                sendNetMessage({ type: 'REACTION', emoji });
             });
         });
 
